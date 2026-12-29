@@ -9,6 +9,8 @@ Here, `record_number` identifies the MARC/PICA+ record, while `field_number` and
 
 For MARC data fields, `ind1` and `ind2` values are reported as separate rows with the `subfield_code` being `Y` or `Z`, but only when non-empty (MARC requires subfield codes to be lowercase, so this should be relatively safe). The MARC leader is output with field code `LDR`.
 
+For PICA fields, a non-empty `occurrence` attribute (the `/01` in `022A/01`) is reported as a separate first row with the `subfield_code` being `/`, numbered before the actual subfields like the MARC indicators, while `field_code` holds only the tag.
+
 ## Installation
 
 Install from pypi with e.g. `pipx install bibxml2`.

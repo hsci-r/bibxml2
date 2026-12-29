@@ -94,8 +94,12 @@ def convert_picaxml_record(record: Iterable[lxml.etree._Element]) -> Iterator[tu
     for field_number, field in enumerate(record, start=1):
         try:
             tag = field.attrib['tag']
+            sf = 1
+            if field.get('occurrence'):
+                yield field_number, sf, tag, '/', field.attrib['occurrence']
+                sf += 1
             #for subfield_number, subfield in enumerate(filter(lambda subfield: not (subfield.text is None and print(f"No text in subfield {subfield.attrib['code']} of field {tag} in field {lxml.etree.tostring(field, encoding='unicode')}") is None), field), start=1): # type: ignore
-            for subfield_number, subfield in enumerate(filter(lambda subfield: subfield.text is not None, field), start=1): # type: ignore
+            for subfield_number, subfield in enumerate(filter(lambda subfield: subfield.text is not None, field), start=sf): # type: ignore
                 try:
                     yield field_number, subfield_number, tag, subfield.attrib['code'], normalize('NFC', subfield.text)
                 except Exception as e:

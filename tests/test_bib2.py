@@ -1,3 +1,4 @@
+import bib2
 from typing import cast
 import pytest
 import lxml.etree
@@ -61,3 +62,16 @@ def test_convert_marcxml_record_datafield_skip_empty_subfield():
     record = cast(lxml.etree._ElementIterator, [field])
     result = [r for ri in convert_marcxml_record(record) for r in ri]
     assert result == []
+
+
+def test_picaxml_occurrence_is_its_own_row():
+    record = lxml.etree.fromstring(
+        '<record xmlns="info:srw/schema/5/picaXML-v1.0">'
+        '<datafield tag="022A"><subfield code="a">First</subfield></datafield>'
+        '<datafield tag="022A" occurrence="01"><subfield code="a">Further</subfield></datafield>'
+        '</record>')
+    assert list(bib2.convert_picaxml_record(record)) == [
+        (1, 1, '022A', 'a', 'First'),
+        (2, 1, '022A', '/', '01'),
+        (2, 2, '022A', 'a', 'Further'),
+    ]
