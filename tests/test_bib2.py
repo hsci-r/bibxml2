@@ -56,6 +56,17 @@ def test_convert_marcxml_record_datafield():
         (1, 3, '245', 'b', normalize('NFC', 'bar'))
     ]
 
+def test_convert_marcxml_record_with_compact_embedded_fields():
+    record = lxml.etree.fromstring(
+        '<record><datafield tag="773" ind1=" " ind2=" ">'
+        '<subfield id="child"><controlfield tag="001">123</controlfield></subfield>'
+        '</datafield></record>')
+    assert [list(rows) for rows in convert_marcxml_record(record)] == [
+        [(1, 1, '001', '', '123')],
+        [(1, 1, '773', 'X', 'child')],
+    ]
+
+
 def test_convert_marcxml_record_datafield_skip_empty_subfield():
     sub1 = make_elem('subfield', {'code': 'a'})
     field = make_elem('{http://www.loc.gov/MARC21/slim}datafield', {'tag': '100', 'ind1': ' ', 'ind2': ' '}, children=[sub1])
